@@ -1,0 +1,7 @@
+backend/.env
+backend/bin/
+backend/uploads/
+frontend/.env
+frontend/.env.local
+frontend/.next/
+frontend/node_modules/
