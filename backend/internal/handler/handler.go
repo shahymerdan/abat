@@ -22,10 +22,17 @@ func New(db *sql.DB, cfg *config.Config) *Handler {
 }
 
 func (h *Handler) Register(r *mux.Router) {
-	// wire dependencies
+	// repositories
 	catRepo := repository.NewCategoryRepo(h.db)
+	userRepo := repository.NewUserRepo(h.db)
+
+	// services
 	catSvc := service.NewCategoryService(catRepo)
+	authSvc := service.NewAuthService(userRepo, h.cfg.JWTSecret, h.cfg.JWTRefreshSecret)
+
+	// handlers
 	catH := newCategoryHandler(catSvc)
+	authH := newAuthHandler(authSvc)
 
 	// public routes
 	api := r.PathPrefix("/v1").Subrouter()
@@ -39,6 +46,8 @@ func (h *Handler) Register(r *mux.Router) {
 		}
 		respondJSON(w, http.StatusOK, cat)
 	}).Methods("GET")
+	api.HandleFunc("/auth/register", authH.register).Methods("POST")
+	api.HandleFunc("/auth/login", authH.login).Methods("POST")
 
 	// admin routes
 	admin := r.PathPrefix("/v1/admin").Subrouter()
